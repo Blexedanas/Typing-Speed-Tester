@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Speed Tester</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f7fb; /* Light background */
+      color: #333; /* Dark text */
+      text-align: center;
+      padding: 30px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #test-container {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      max-width: 800px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-bottom: 20px;
+      color: #222;
+    }
+
+    #sentence {
+      font-size: 20px;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f0f0f0;
+      border-radius: 12px;
+      line-height: 1.6;
+      text-align: left;
+      color: #222; /* Dark sentence color */
+    }
+
+    #sentence span.correct {
+      color: #2e7d32; /* Green */
+    }
+    #sentence span.incorrect {
+      color: #d32f2f; /* Red */
+      text-decoration: underline;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      font-size: 18px;
+      padding: 15px;
+      border: 2px solid #ccc;
+      border-radius: 12px;
+      outline: none;
+      margin-top: 15px;
+      resize: none;
+      background: #fafafa;
+      color: #222;
+    }
+
+    #results {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    #timer {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 10px 0;
+      color: #444;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div id="test-container">
+    <h1>⚡ Typing Speed Tester ⚡</h1>
+    <div id="timer">Time: 60s</div>
+    <p id="sentence"></p>
+    <textarea id="input" placeholder="Start typing here..." disabled></textarea>
+    <div id="results"></div>
+    <button id="startBtn">Start Test</button>
+  </div>
+
+  <script>
+    const sentences = [
+      "The quick brown fox jumps over the lazy dog.",
+      "Typing speed improves with focus and daily practice.",
+      "Data science blends coding, math, and critical thinking.",
+      "Success comes with patience, hard work, and discipline.",
+      "Artificial Intelligence is reshaping the future of technology."
+    ];
+
+    const sentenceEl = document.getElementById("sentence");
+    const inputEl = document.getElementById("input");
+    const resultsEl = document.getElementById("results");
+    const startBtn = document.getElementById("startBtn");
+    const timerEl = document.getElementById("timer");
+
+    let startTime, timer, currentSentence, timeLeft = 60;
+
+    function startTest() {
+      currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+      sentenceEl.innerHTML = currentSentence.split("").map(ch => `<span>${ch}</span>`).join("");
+      inputEl.value = "";
+      inputEl.disabled = false;
+      inputEl.focus();
+      resultsEl.textContent = "";
+      startBtn.style.display = "none";
+      timeLeft = 60;
+      timerEl.textContent = `Time: ${timeLeft}s`;
+
+      startTime = new Date().getTime();
+      timer = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      timeLeft--;
+      timerEl.textContent = `Time: ${timeLeft}s`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        endTest();
+      }
+    }
+
+    function endTest() {
+      clearInterval(timer);
+      inputEl.disabled = true;
+      const typedText = inputEl.value.trim();
+      const totalTime = (new Date().getTime() - startTime) / 1000 / 60; 
+      const wordsTyped = typedText.split(/\s+/).filter(w => w).length;
+      const wpm = Math.round(wordsTyped / totalTime);
+
+      let correctChars = 0;
+      const spans = sentenceEl.querySelectorAll("span");
+      spans.forEach((span, i) => {
+        if (typedText[i] === span.textContent) {
+          correctChars++;
+        }
+      });
+      const accuracy = Math.round((correctChars / currentSentence.length) * 100);
+
+      resultsEl.innerHTML = `⏱️ Speed: <b>${wpm} WPM</b> <br> 🎯 Accuracy: <b>${accuracy}%</b>`;
+      startBtn.style.display = "inline-block";
+      startBtn.textContent = "Restart Test";
+    }
+
+    inputEl.addEventListener("input", () => {
+      const spans = sentenceEl.querySelectorAll("span");
+      const typedText = inputEl.value.split("");
+
+      spans.forEach((span, i) => {
+        if (typedText[i] == null) {
+          span.classList.remove("correct", "incorrect");
+        } else if (typedText[i] === span.textContent) {
+          span.classList.add("correct");
+          span.classList.remove("incorrect");
+        } else {
+          span.classList.add("incorrect");
+          span.classList.remove("correct");
+        }
+      });
+
+      const totalTime = (new Date().getTime() - startTime) / 1000 / 60;
+      const wordsTyped = inputEl.value.trim().split(/\s+/).filter(w => w).length;
+      const wpm = Math.round(wordsTyped / totalTime) || 0;
+
+      let correctChars = 0;
+      spans.forEach((span, i) => {
+        if (typedText[i] === span.textContent) {
+          correctChars++;
+        }
+      });
+      const accuracy = Math.round((correctChars / currentSentence.length) * 100) || 0;
+
+      resultsEl.innerHTML = `⏱️ Live Speed: <b>${wpm} WPM</b> <br> 🎯 Accuracy: <b>${accuracy}%</b>`;
+    });
+
+    startBtn.addEventListener("click", startTest);
+  </script>
+</body>
+</html>
